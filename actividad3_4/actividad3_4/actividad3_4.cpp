@@ -2,10 +2,13 @@
 //
 
 #include <iostream>
+#include "HeapTree.h"
+#include <vector>
 
 int main()
 {
-    std::cout << "Hello World!\n";
+	std::vector<int> v = { 1, 2, 3, 4 };
+	HeapTree<int>* h = new HeapTree(v);
 }
 
 // Run program: Ctrl + F5 or Debug > Start Without Debugging menu
