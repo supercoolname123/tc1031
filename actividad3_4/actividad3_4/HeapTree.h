@@ -1,5 +1,9 @@
 #pragma once
 #include <vector>
+#include <exception>
+#include <string>
+#include <iostream>
+
 template <typename valueType>
 class HeapTree
 {
@@ -14,6 +18,10 @@ private:
 	}
 	int left(int k) {
 		return 2 * k + 1;
+	}
+	int level(int k) {
+		if (k == 0) return 0;
+		return level(parent(k)) + 1;
 	}
 
 	void swap(valueType &a, valueType &b) {
@@ -58,10 +66,10 @@ private:
 
 	void deleteAt(int k) {
 		if (k < 0 || k >= data.size()) {
-			throw std::out_of_range("(deleteAt): index out of range");
+			throw std::exception("(deleteAt): index out of range");
 		}
 
-		int lastIndex = data.size() - 1;
+		int lastIndex = (int)data.size() - 1;
 		valueType removed = data[k];
 
 		if (k == lastIndex) {
@@ -79,6 +87,21 @@ private:
 			siftDown(k);
 		}
 	}
+	void levelByLevelHelper(int k, std::vector<std::vector<valueType>>& v) {
+		if (k >= data.size()) {
+			return;
+		}
+
+		int currentLevel = level(k);
+		if (currentLevel >= v.size()) {
+			v.push_back({});
+		}
+		
+		v[currentLevel].push_back(data[k]);
+		levelByLevelHelper(left(k), v);
+		levelByLevelHelper(right(k), v);
+	};
+
 public:
 	HeapTree() {
 		data = {};
@@ -94,29 +117,43 @@ public:
 
 	void insert(valueType &v) {
 		data.push_back(v);
-		siftUp(data.size() - 1);
+		siftUp((int)data.size() - 1);
 	}
 
-	void deleteValue(valueType &v) {
+	void deleteValue(valueType v) {
 		int k = findIndex(v);
 
 		if (k == -1) {
-			throw std::runtime_error("(deleteValue): Couldn't find the item to delete.");
+			throw std::exception("(deleteValue): Couldn't find the item to delete.");
 		}
 
 		deleteAt(k);
 	}
 
 	const valueType& peek() const {
-		if (data.empty()) throw std::out_of_range("(peek): heap is empty");
+		if (data.empty()) throw std::exception("(peek): heap is empty");
 		return data[0];
 	}
 
 	valueType extractMax() {
-		if (data.empty()) throw std::out_of_range("(extractMax): heap is empty");
+		if (data.empty()) throw std::exception("(extractMax): heap is empty");
 		valueType max = data[0];
 		deleteAt(0);
 		return max;
 	}
-};
 
+	void levelByLevelTraversal()
+	{
+		std::vector<std::vector<valueType>> levels = {};
+		levelByLevelHelper(0, levels);
+
+		for (int i = 0; i < levels.size(); i++) {
+			std::cout << i << ". ";
+			for (int j = 0; j < levels[i].size(); j++) {
+				std::cout << levels[i][j] << " ";
+			}
+			std::cout << std::endl;
+		}
+	}
+
+};

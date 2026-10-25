@@ -7,8 +7,11 @@
 
 int main()
 {
-	std::vector<int> v = { 1, 2, 3, 4 };
+	std::vector<int> v = { 90, 70, 80, 40, 50, 60, 75 };
 	HeapTree<int>* h = new HeapTree(v);
+	h->levelByLevelTraversal();
+	h->deleteValue(40);
+	h->levelByLevelTraversal();
 }
 
 // Run program: Ctrl + F5 or Debug > Start Without Debugging menu
