@@ -2,16 +2,19 @@
 //
 
 #include <iostream>
-#include "HeapTree.h"
-#include <vector>
+#include "Tracker.h"
 
 int main()
 {
-	std::vector<int> v = { 90, 70, 80, 40, 50, 60, 75 };
-	HeapTree<int>* h = new HeapTree(v);
-	h->levelByLevelTraversal();
-	h->deleteValue(40);
-	h->levelByLevelTraversal();
+	Tracker* track = new Tracker("ip_calls_log.txt");
+
+	track->printHeap();
+
+	std::cout << "Las 5 IPs mas llamadas son: " << std::endl;
+	for (int i = 0; i < 5; i++) {
+		std::cout << track->get_entry_string(i) << std::endl;
+	}
+
 }
 
 // Run program: Ctrl + F5 or Debug > Start Without Debugging menu

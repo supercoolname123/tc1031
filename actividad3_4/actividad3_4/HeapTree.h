@@ -130,18 +130,6 @@ public:
 		deleteAt(k);
 	}
 
-	const valueType& peek() const {
-		if (data.empty()) throw std::exception("(peek): heap is empty");
-		return data[0];
-	}
-
-	valueType extractMax() {
-		if (data.empty()) throw std::exception("(extractMax): heap is empty");
-		valueType max = data[0];
-		deleteAt(0);
-		return max;
-	}
-
 	void levelByLevelTraversal()
 	{
 		std::vector<std::vector<valueType>> levels = {};
@@ -156,4 +144,17 @@ public:
 		}
 	}
 
+	valueType get(int k) {
+		return data[k];
+	}
+
+	template <typename comparator>
+	valueType findValue(comparator condition) {
+		for (int k = 0; k < data.size(); k++) {
+			if (condition(data[k])) {
+				return data[k];
+			} 
+		}
+		throw std::exception("(findValue): Value not found.");
+	}
 };

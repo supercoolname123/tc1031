@@ -140,10 +140,17 @@
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClCompile Include="actividad3_4.cpp" />
+    <ClCompile Include="Entry.cpp" />
     <ClCompile Include="HeapTree.cpp" />
+    <ClCompile Include="Tracker.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="Entry.h" />
     <ClInclude Include="HeapTree.h" />
+    <ClInclude Include="Tracker.h" />
+  </ItemGroup>
+  <ItemGroup>
+    <Text Include="ip_calls_log.txt" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">
