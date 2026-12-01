@@ -14,9 +14,9 @@ Node* App::createNode(std::string ip)
 
 void App::addToNodeListIfNew(std::string ip)
 {
-    bool isIPNew = !nodeList->contains(ip);
+    bool isIPNew = !nodes_by_ip->contains(ip);
     if (isIPNew) {
-        nodeList->insert({ ip, createNode(ip) });
+        nodes_by_ip->insert({ ip, createNode(ip) });
     }
 }
 
@@ -25,10 +25,31 @@ int App::getFanOut(Node* node)
     return node->adyacentes.size();
 }
 
+int App::findIndexOfMinimum(const std::vector<Node*>& nodeList)
+{
+    int minIndex = 0;
+    if (nodeList[minIndex] == NULL) {
+        return 0;
+    }
+
+    int min = getFanOut(nodeList[minIndex]);
+    for (int i = 0; i < nodeList.size(); i++) { 
+        if (nodeList[i] == NULL) {
+            return i;
+        }
+
+        if (int curr = getFanOut(nodeList[i]); curr <= min) {
+            min = curr;
+            minIndex = i;
+        }
+    }
+    return minIndex;
+}
+
 App::App(std::string path)
 {
     file_path = path;
-    nodeList = new std::unordered_map<std::string, Node*>();
+    nodes_by_ip = new std::unordered_map<std::string, Node*>();
 }
 
 void App::run()
@@ -56,7 +77,7 @@ std::vector<Edge> App::parseEdgesList(std::string path)
         std::string source, destination;
         std::getline(ss, source, ',');
         std::getline(ss, destination, ',');
-
+        
         list.push_back({ source, destination });
     }
 
@@ -71,7 +92,7 @@ void App::loadNodeList(std::vector<Edge> edgesList)
         addToNodeListIfNew(currentEdge.src);
         addToNodeListIfNew(currentEdge.dest);
 
-        nodeList->at(currentEdge.src)->adyacentes.push_back(currentEdge.dest);
+        nodes_by_ip->at(currentEdge.src)->adyacentes.push_back(currentEdge.dest);
     } 
 }
 
@@ -79,42 +100,14 @@ std::vector<Node*> App::findNodesWithMaxFanOut(int n)
 {
     std::vector<Node*> maximums(n);
 
-    int i = 0;
-    int minFanOut = -1;
-    int minimumIndex = -1;
-    int currFanOut;
-    for (const auto& [ip, current] : *nodeList)
+    for (const auto& [ip, current] : *nodes_by_ip)
     {
-        if (i < n) { 
-            maximums[i] = current;
-            i++;
-            continue;
-        }
-        else if (i == n) {  
-            i++;
-            minimumIndex = 0;
-            minFanOut = getFanOut(maximums[minimumIndex]);
-            for (int j = 0; j < n; j++) {
-                currFanOut = getFanOut(maximums[j]);
-                if (currFanOut < minFanOut) {
-                    minFanOut = currFanOut;
-                    minimumIndex = j;
-                }
-            }
-        }
-        
-        currFanOut = getFanOut(current);
-        if (currFanOut > minFanOut) {
-            maximums[minimumIndex] = current;
-            minFanOut = currFanOut;
-            
-            for (int j = 0; j < n; j++) {
-                currFanOut = getFanOut(maximums[j]);
-                if (currFanOut < minFanOut) {
-                    minFanOut = currFanOut;
-                    minimumIndex = j;
-                }
-            }
+        int currFanOut = getFanOut(current);  
+        int minFromMaximumsIndex = findIndexOfMinimum(maximums);
+        Node* minFromMaximums = maximums[minFromMaximumsIndex];
+       
+        if (minFromMaximums == NULL || currFanOut > getFanOut(minFromMaximums)) { 
+            maximums[minFromMaximumsIndex] = current;
         }
     }
     return maximums;
