@@ -54,9 +54,21 @@ App::App(std::string path)
 
 void App::run()
 {
+    const int N = 5;
     std::vector<Edge> edges = parseEdgesList(file_path);
     loadNodeList(edges);
-    printTopN(5);
+
+    std::cout << "All fanouts:" << std::endl;
+    printNodeFanOuts();
+    std::cout << std::endl;
+
+    std::cout << "Top " << N << ":" << std::endl;
+    printTopN(N);
+    std::cout << std::endl;
+
+    std::cout << "Bootmaster: ";
+    printTopN(1);
+    std::cout << std::endl;
 }
 
 std::vector<Edge> App::parseEdgesList(std::string path)
@@ -118,9 +130,14 @@ void App::printTopN(int n)
     auto maxFanOuts = findNodesWithMaxFanOut(n);
     std::sort(maxFanOuts.begin(), maxFanOuts.end(), [](const Node* a, const Node* b) { return a->adyacentes.size() > b->adyacentes.size(); });
 
-    std::cout << "Top " << n << ":" << std::endl;
     for (int i = 0; i < maxFanOuts.size(); i++) {
-        std::cout << "ip: " << maxFanOuts[i]->ip << ", fanout: " << getFanOut(maxFanOuts[i]);
-        std::cout << (i == 0 ? " (bootmaster)" : "") << std::endl;
+        std::cout << "ip: " << maxFanOuts[i]->ip << ", fanout: " << getFanOut(maxFanOuts[i]) << std::endl;
+    }
+}
+
+void App::printNodeFanOuts()
+{
+    for (const auto& [ip, current] : *nodes_by_ip){
+        std::cout << "ip: " << ip << ", fanout: " << getFanOut(current) << std::endl;
     }
 }

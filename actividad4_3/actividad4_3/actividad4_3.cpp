@@ -4,11 +4,9 @@
 #include <iostream>
 #include "App.h"
 
-
 int main()
 {
 	const char* FILE_PATH = "ips.csv";
-
 	App* app = new App(FILE_PATH);
 	app->run();
 }

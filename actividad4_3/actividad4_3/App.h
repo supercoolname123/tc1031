@@ -29,6 +29,8 @@ private:
 
 	std::vector<Node*> findNodesWithMaxFanOut(int n);
 	void printTopN(int n);
+	void printNodeFanOuts();
+
 public:
 	App(std::string path);
 	void run();
